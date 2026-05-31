@@ -19,24 +19,16 @@ btnCoverter.addEventListener("click", (e) => {
     return;
   }
 
-  if(quantidadeDesejada < 1000){
-    alert("Preencha um valor valido acima de 1000 na quantidade desejada")
-    return;
-  }
-
   const calculo = quantidadeDesejada / quantidadePorMilheiro;
+  const milheiros = Math.floor(calculo);
+  const unidades = quantidadeDesejada - milheiros * quantidadePorMilheiro;
 
-  
-  let milheiros = Math.floor(calculo);
-
-  let parcial = milheiros * quantidadePorMilheiro
-
-  if(parcial < quantidadeDesejada){
-    milheiros++
+  let resultado = `Você precisa de ${milheiros} milheiro(s)`;
+  if (unidades > 0) {
+    resultado += ` e ${unidades} unidade(s) avulsa(s).`;
+  } else {
+    resultado += `.`;
   }
-
-  
-  let resultado = `Você precisa de ${milheiros} rolo(s)`;
 
   // Transição: esconder form e mostrar resultado
   formContainer.classList.add("hide");
