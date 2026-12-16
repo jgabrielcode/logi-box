@@ -3,101 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
-    />
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="assets/css/home.css" />
-    <title>Home</title>
+    <link rel="stylesheet" href="assets/css/index.css" />
+    <title>Logi box</title>
   </head>
   <body>
-    <header class="topbar">
-      <div class="topbar__left">
-        <button
-          class="menu-toggle"
-          id="menuToggle"
-          type="button"
-          aria-label="Abrir menu"
-          aria-expanded="false"
-        >
-          <i class="bi bi-list"></i>
-        </button>
-
-        <div class="topbar__brand">
-          <h1><a href="./home.html">LOGI BOX</a></h1>
+    <main class="conversor-page">
+      <section class="card">
+        <h2>Escolha o tipo de conversão:</h2>
+        <div class="conversion-selection">
+          <label class="option caixas">
+            <input type="radio" name="conversionType" value="caixas" checked />
+            <span>Caixas</span>
+          </label>
+          <label class="option milheiro">
+            <input type="radio" name="conversionType" value="milheiro" />
+            <span>Milheiro</span>
+          </label>
         </div>
-      </div>
-
-      <div class="topbar__user" aria-label="Usuário">
-        <i class="bi bi-person-circle"></i>
-        <span>Usuario</span>
-      </div>
-    </header>
-
-    <main>
-      <aside class="menu_lateral" id="menuLateral">
-        <a
-          href="#"
-          class="nav-btn"
-          data-page="index.html"
-          aria-label="Calculadora"
-          ><i class="bi bi-calculator"></i
-        ></a>
-        <a href="#" aria-label="Base de dados"
-          ><i class="bi bi-database-fill"></i
-        ></a>
-        <a href="#" aria-label="Ferramentas"><i class="bi bi-scissors"></i></a>
-      </aside>
-
-      <section class="conteudo-area">
-        <section class="conteudo" id="conteudo">
-          <div class="conteudo__placeholder">
-            <i class="bi bi-grid-3x3-gap"></i>
-            <p>Escolha uma opção</p>
-          </div>
-        </section>
+        <button class="start-btn" id="btnStart" type="button">Iniciar</button>
       </section>
     </main>
-
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const calculator = document.querySelector(
-          '.nav-btn[data-page="index.html"]',
-        );
-        const content = document.getElementById("conteudo");
-        const menuToggle = document.getElementById("menuToggle");
-        const menuLateral = document.getElementById("menuLateral");
-
-        if (calculator && content) {
-          calculator.addEventListener("click", (event) => {
-            event.preventDefault();
-            content.innerHTML =
-              '<iframe src="index.html" title="Página principal"></iframe>';
-          });
-        }
-
-        if (menuToggle && menuLateral) {
-          menuToggle.addEventListener("click", () => {
-            const isOpen = menuLateral.classList.toggle("open");
-            menuToggle.setAttribute("aria-expanded", String(isOpen));
-          });
-
-          document.addEventListener("click", (event) => {
-            const clickedInsideMenu = menuLateral.contains(event.target);
-            const clickedToggle = menuToggle.contains(event.target);
-
-            if (
-              !clickedInsideMenu &&
-              !clickedToggle &&
-              menuLateral.classList.contains("open")
-            ) {
-              menuLateral.classList.remove("open");
-              menuToggle.setAttribute("aria-expanded", "false");
-            }
-          });
-        }
-      });
-    </script>
+    <script src="./assets/js/index.js"></script>
   </body>
 </html>
