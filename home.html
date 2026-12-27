@@ -1,29 +1,86 @@
 <!doctype html>
-<html lang="pt-br">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="assets/css/index.css" />
-    <title>Logi box</title>
-  </head>
-  <body>
-    <main class="conversor-page">
-      <section class="card">
-        <h2>Escolha o tipo de conversão:</h2>
-        <div class="conversion-selection">
-          <label class="option caixas">
-            <input type="radio" name="conversionType" value="caixas" checked />
-            <span>Caixas</span>
-          </label>
-          <label class="option milheiro">
-            <input type="radio" name="conversionType" value="milheiro" />
-            <span>Milheiro</span>
-          </label>
-        </div>
-        <button class="start-btn" id="btnStart" type="button">Iniciar</button>
-      </section>
-    </main>
-    <script src="./assets/js/index.js"></script>
-  </body>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guia de validação de estoque</title>
+<meta name="claude:search" content="Guia passo a passo para validar um item no estoque, feito para quem nunca fez isso. A pessoa segue uma etapa por vez e marca cada verificação feita; nada é salvo.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17263a;--mut:#56657a;--line:#c9d1dc;--yel:#f5b800;--ok:#1d7a4f;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a29;--card:#19263a;--ink:#e8eef6;--mut:#9fb0c6;--line:#33445e;--ok:#4cc38a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a29;--card:#19263a;--ink:#e8eef6;--mut:#9fb0c6;--line:#33445e;--ok:#4cc38a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 40px}
+h1,h2{font-family:'Barlow Semi Condensed',Barlow,sans-serif;line-height:1.15;margin:0 0 8px}
+h1{font-size:2.1rem;border-bottom:8px solid var(--yel);padding-bottom:8px}
+h2{font-size:1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:16px}
+.mut{color:var(--mut)}
+#rail{display:flex;gap:4px;margin-top:16px}
+#rail button{flex:1;padding:6px 0;min-width:0}
+#rail .done{background:var(--ok);color:var(--card)}
+#rail [aria-current]{background:var(--yel);color:#17263a}
+button{font:600 1rem Barlow,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px 14px;cursor:pointer}
+.main{background:var(--yel);border-color:var(--yel);color:#17263a}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+label{display:block;margin:10px 0}
+label.chk{display:flex;gap:10px;align-items:flex-start}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;margin-top:3px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}
+blockquote{margin:8px 0;padding:10px 12px;border-left:6px solid var(--yel);background:var(--bg)}
+</style>
+</head>
+<body>
+<main>
+<h1>Guia de validação de estoque</h1>
+<p class="mut">Nunca entrou no estoque? Siga um passo de cada vez.</p>
+<nav id="rail" aria-label="Passos"></nav>
+<section class="card" id="tela" aria-live="polite"></section>
+</main>
+<script>
+const PERGUNTA='Por onde essa SKU passou no estoque nos últimos 90 dias?';
+const passos=[
+{t:'Outras locações da mesma SKU',d:'SKU é o código do produto e locação é o endereço onde ele fica guardado. Um mesmo item pode estar guardado em mais de um endereço.',c:['Consultei a SKU no WMS e anotei todas as locações','Fui até cada locação e contei o que há nela']},
+{t:'Olhe em volta',d:'Itens podem ter sido deixados perto do endereço certo. Confira o código na etiqueta, não só a aparência.',c:['Olhei os pallets próximos','Olhei as locações ao redor (lados, acima e abaixo, com segurança)','Olhei as locações em frente']},
+{t:'Se a locação for PROD1, confira a data',d:'O item pode ainda não ter subido. Verifique a data antes de continuar.',c:['Verifiquei a data do item'],prod:true},
+{t:'Peça para subir os itens',d:'Avise o responsável e peça para subir os itens, para a separação continuar.',c:['Solicitei ao responsável que subisse os itens','O responsável confirmou que os itens subiram']},
+{t:'Procure sobras',d:'Volte às locações que você verificou e veja se há quantidade além do esperado.',c:['Comparei a quantidade física com a do sistema','Anotei as sobras (ou que não há nenhuma)']},
+{t:'Histórico dos últimos 90 dias',d:'Abra a IA do WMS TOTVS e faça esta pergunta, informando o código da SKU:',ia:true,c:['Fiz a pergunta na IA do WMS','Anotei os locais que ela mostrou']},
+{t:'Valide por onde a SKU passou',d:'Vá a cada local do histórico. Pode ter ficado material para trás.',c:['Visitei todos os locais do histórico','Conferi o código de cada item parecido']},
+{t:'Procure nas 4 ruas',d:'Último recurso: percorra todas as ruas usando a medida e a cor como referência. Achou algo parecido? Confirme a SKU na etiqueta.',c:['Rua 1','Rua 2','Rua 3','Rua 4']}
+];
+let i=0,m={},prod='';
+const pulado=k=>k===3&&prod!=='nao';
+const feito=k=>k===2&&prod==='na'||passos[k].c.every((_,j)=>m[k+'-'+j])&&(!passos[k].prod||prod);
+function desenhar(){
+ const p=passos[i];
+ let n=0;
+ rail.innerHTML=passos.map((q,k)=>pulado(k)?'':`<button data-ir="${k}" class="${feito(k)?'done':''}" ${k===i?'aria-current="step"':''} aria-label="${q.t}">${++n}</button>`).join('');
+ if(!p){tela.innerHTML=`<h2>Fim do guia</h2><p>Informe o resultado ao responsável. Se o item não apareceu ou a quantidade não bate, avise antes de qualquer ajuste no sistema.</p><div class="nav"><button data-a="voltar">Voltar</button><button class="main" data-a="novo">Recomeçar o guia</button></div>`;return}
+ const num=passos.slice(0,i+1).filter((_,k)=>!pulado(k)).length;
+ let h=`<h2>${num}. ${p.t}</h2><p>${p.d}</p>`;
+ if(p.ia)h+=`<blockquote id="perg">${PERGUNTA}</blockquote><button data-a="copiar">Copiar pergunta</button>`;
+ if(p.prod)h+=`<p><b>Qual é a situação?</b></p>`+[['sim','É PROD1 e o item já subiu'],['nao','É PROD1 e o item ainda não subiu'],['na','A locação não é PROD1']].map(([v,t])=>`<label class="chk"><input type="radio" name="p" value="${v}" ${prod===v?'checked':''}>${t}</label>`).join('');
+ if(!(p.prod&&prod==='na'))h+=p.c.map((t,j)=>`<label class="chk"><input type="checkbox" data-m="${i}-${j}" ${m[i+'-'+j]?'checked':''}>${t}</label>`).join('');
+ h+=`<div class="nav"><button data-a="voltar" ${i?'':'style="visibility:hidden"'}>Voltar</button><button class="main" data-a="avancar">${i===passos.length-1?'Finalizar':'Próximo passo'}</button></div>`;
+ tela.innerHTML=h}
+function ir(k,d){while(pulado(k))k+=d;i=k;desenhar();scrollTo(0,0)}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.m)m[t.dataset.m]=t.checked;
+ if(t.name==='p')prod=t.value;
+ desenhar()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset.a;
+ if(b.dataset.ir)ir(+b.dataset.ir,1);
+ if(a==='avancar')ir(i+1,1);
+ if(a==='voltar')ir(i-1,-1);
+ if(a==='novo'){i=0;m={};prod='';desenhar()}
+ if(a==='copiar'){const manual=()=>{getSelection().selectAllChildren(perg);b.textContent='Texto selecionado, copie'};
+  try{navigator.clipboard.writeText(PERGUNTA).then(()=>b.textContent='Copiado',manual)}catch(x){manual()}}
+});
+desenhar();
+</script>
+</body>
 </html>
