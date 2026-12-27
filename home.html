@@ -1,86 +1,375 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Guia de validação de estoque</title>
-<meta name="claude:search" content="Guia passo a passo para validar um item no estoque, feito para quem nunca fez isso. A pessoa segue uma etapa por vez e marca cada verificação feita; nada é salvo.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet">
+<title>LOGI BOX</title>
+<meta name="claude:search" content="Prévia do sistema logístico LOGI BOX, com conversor de rolos e caixas, um guia passo a passo de validação de estoque e telas de cadastro e consulta em desenvolvimento.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--card:#fff;--ink:#17263a;--mut:#56657a;--line:#c9d1dc;--yel:#f5b800;--ok:#1d7a4f;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a29;--card:#19263a;--ink:#e8eef6;--mut:#9fb0c6;--line:#33445e;--ok:#4cc38a;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101a29;--card:#19263a;--ink:#e8eef6;--mut:#9fb0c6;--line:#33445e;--ok:#4cc38a;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:20px 16px 40px}
-h1,h2{font-family:'Barlow Semi Condensed',Barlow,sans-serif;line-height:1.15;margin:0 0 8px}
-h1{font-size:2.1rem;border-bottom:8px solid var(--yel);padding-bottom:8px}
-h2{font-size:1.5rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:16px}
-.mut{color:var(--mut)}
-#rail{display:flex;gap:4px;margin-top:16px}
-#rail button{flex:1;padding:6px 0;min-width:0}
-#rail .done{background:var(--ok);color:var(--card)}
-#rail [aria-current]{background:var(--yel);color:#17263a}
-button{font:600 1rem Barlow,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px 14px;cursor:pointer}
-.main{background:var(--yel);border-color:var(--yel);color:#17263a}
-:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-label{display:block;margin:10px 0}
-label.chk{display:flex;gap:10px;align-items:flex-start}
-input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;margin-top:3px}
-.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}
-blockquote{margin:8px 0;padding:10px 12px;border-left:6px solid var(--yel);background:var(--bg)}
+
+:root{
+  color-scheme:light;
+  --nav:#12263A; --nav-2:#1B3550; --nav-text:#B9C6D4; --accent:#F2B705;
+  --bg:#EEF1F4; --surface:#FFFFFF; --text:#14202C; --muted:#5C6B7A; --line:#D7DDE3; --focus:#1D6FD8;
+  --ok:#17803D; 
+  --head:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,Arial,sans-serif;
+  box-sizing:border-box; 
+  padding-top:env(safe-area-inset-top,0px); 
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--bg:#0C1721;--surface:#14212E;--text:#E7EDF3;--muted:#93A3B3;--line:#27384A;--nav:#0A1A29;--nav-2:#16304A;--focus:#6FB0FF;--ok:#4CC27A}
+}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0C1721;--surface:#14212E;--text:#E7EDF3;--muted:#93A3B3;--line:#27384A;--nav:#0A1A29;--nav-2:#16304A;--focus:#6FB0FF;--ok:#4CC27A}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font:400 16px/1.5 var(--body)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+
+.app{display:grid;grid-template-columns:248px 1fr;grid-template-rows:60px 1fr;height:100%;min-height:0}
+header{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font:700 24px/1 var(--head);letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.brand i{width:20px;height:20px;background:var(--accent);display:inline-block;transform:skew(-12deg)}
+.spacer{flex:1}
+.hbtn{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.hbtn:hover{background:var(--bg)}
+.user{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--nav);color:var(--accent);display:grid;place-items:center;font:700 14px var(--head)}
+#burger{display:none}
+
+nav{background:var(--nav);padding:16px 12px;overflow-y:auto}
+nav h2{margin:4px 12px 10px;font:600 14px var(--body);color:var(--nav-text);opacity:.7}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:4px;border-radius:6px;color:var(--nav-text);text-decoration:none;border-left:4px solid transparent;font-weight:500}
+nav a svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{background:var(--nav-2);color:#fff}
+nav a[aria-current="page"]{background:var(--nav-2);color:#fff;border-left-color:var(--accent)}
+
+main{overflow:auto;padding:28px;min-width:0}
+.view{display:none;max-width:980px;margin:0 auto}
+.view.on{display:block;animation:in .18s ease-out}
+@keyframes in{from{opacity:.4}to{opacity:1}}
+h1{font:700 34px/1.1 var(--head);margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+input:hover,select:hover{border-color:var(--muted)}
+.btn{background:var(--nav);color:#fff;border:0;border-radius:6px;padding:10px 20px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--nav-2)}
+[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{--x:0}
+.btn.alt{background:none;color:var(--text);border:1px solid var(--line)}
+.actions{display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.msg{color:var(--ok);font-weight:500}
+
+.conv{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end}
+.conv .swap{height:42px;width:42px;padding:0}
+.result{margin-top:22px;padding:18px 20px;border-left:6px solid var(--accent);background:var(--bg);border-radius:0 6px 6px 0}
+.result b{font:700 34px/1.1 var(--head);display:block}
+.result span{color:var(--muted);font-size:14px}
+
+.tools{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.tools input{max-width:320px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:14px}
+tbody tr:hover{background:var(--bg)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;border:1px solid var(--line)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  header{grid-column:1}
+  #burger{display:inline-block}
+  .user span{display:none}
+  nav{position:fixed;top:60px;bottom:0;left:0;width:260px;z-index:20;transform:translateX(-100%);transition:transform .2s;padding-top:16px}
+  body.open nav{transform:none}
+  main{padding:18px}
+  .conv{grid-template-columns:1fr}
+  .conv .swap{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Validação de estoque */
+#val-rail{display:flex;gap:4px;margin-bottom:12px}
+#val-rail button{flex:1;min-width:0;padding:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#val-rail .done{background:var(--ok);color:var(--surface)}
+#val-rail [aria-current]{background:var(--accent);border-color:var(--accent);color:var(--nav)}
+#val-tela h2{font:700 26px/1.15 var(--head);margin:0 0 8px}
+#val-tela .chk{display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-size:16px}
+#val-tela .chk input{width:20px;height:20px;flex:none;margin:2px 0 0}
+#val-tela blockquote{margin:0 0 12px;padding:12px 14px;background:var(--bg);border-left:6px solid var(--accent)}
+.val-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+.card.dev{text-align:center;padding:48px 22px}
+.dev svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dev h2{font:700 28px/1.15 var(--head);margin:14px 0 4px}
+.dev p{margin:0;color:var(--muted)}
 </style>
+
 </head>
 <body>
-<main>
-<h1>Guia de validação de estoque</h1>
-<p class="mut">Nunca entrou no estoque? Siga um passo de cada vez.</p>
-<nav id="rail" aria-label="Passos"></nav>
-<section class="card" id="tela" aria-live="polite"></section>
-</main>
+<div class="app">
+  <header>
+    <button id="burger" class="hbtn" aria-label="Abrir menu">☰</button>
+    <div class="brand"><i></i>LOGI BOX</div>
+    <div class="spacer"></div>
+    <div class="user"><span>Operador</span><div class="avatar">OP</div></div>
+  </header>
+
+  <nav aria-label="Menu principal">
+    <h2>Módulos</h2>
+    <a href="#cadastro" data-view="cadastro">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>Cadastro de dados</a>
+    <a href="#conversao" data-view="conversao">
+      <svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>Conversão</a>
+    <a href="#consulta" data-view="consulta">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Consulta de itens</a>
+    <a href="#validacao" data-view="validacao">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/></svg>Validação de estoque</a>
+  </nav>
+
+  <main id="main">
+    <!-- CADASTRO -->
+    <section class="view" id="v-cadastro" aria-labelledby="t1">
+      <h1 id="t1">Cadastro de dados</h1>
+      <div class="card dev">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a2.2 2.2 0 0 0 3.2 3.2l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.8-.4-.4-2.8z"/></svg>
+        <h2>Em desenvolvimento</h2>
+        <p>O cadastro de dados ainda não está disponível.</p>
+      </div>
+      <div class="card" hidden>
+        <div class="grid">
+          <div><label for="c-sku">Código (SKU)</label><input id="c-sku" placeholder="Ex.: CX-0042"></div>
+          <div><label for="c-desc">Descrição</label><input id="c-desc" placeholder="Ex.: Caixa de papelão G"></div>
+          <div><label for="c-cat">Categoria</label>
+            <select id="c-cat"><option>Embalagem</option><option>Eletrônicos</option><option>Alimentos</option><option>Peças</option></select></div>
+          <div><label for="c-peso">Peso (kg)</label><input id="c-peso" type="number" min="0" step="0.01"></div>
+          <div><label for="c-vol">Volume (m³)</label><input id="c-vol" type="number" min="0" step="0.001"></div>
+          <div><label for="c-qtd">Quantidade em estoque</label><input id="c-qtd" type="number" min="0" step="1"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="c-save">Salvar item</button>
+          <button class="btn alt" id="c-clear">Limpar campos</button>
+          <span class="msg" id="c-msg" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONVERSÃO -->
+    <section class="view" id="v-conversao" aria-labelledby="t2">
+      <h1 id="t2">Conversão</h1>
+      <p class="sub">Converta unidades em caixa e rolos em milheiro.</p>
+      <div class="card">
+        <div class="grid">
+          <div><label for="k-tipo">Tipo de conversão</label>
+            <select id="k-tipo"><option value="rolo">Rolo (milheiro)</option><option value="caixa">Caixa</option></select></div>
+          <div><label for="k-por" id="k-por-label">Quantidade por rolo</label><input id="k-por" type="number" min="1" step="1"></div>
+          <div><label for="k-des">Quantidade desejada</label><input id="k-des" type="number" min="1" step="1"></div>
+        </div>
+        <div class="actions"><button type="button" class="btn" id="k-btn">Converter</button></div>
+        <div class="result" aria-live="polite"><b id="k-out">—</b></div>
+      </div>
+    </section>
+
+    <!-- CONSULTA -->
+    <section class="view" id="v-consulta" aria-labelledby="t3">
+      <h1 id="t3">Consulta de itens</h1>
+      <div class="card dev">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a2.2 2.2 0 0 0 3.2 3.2l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.8-.4-.4-2.8z"/></svg>
+        <h2>Em desenvolvimento</h2>
+        <p>A consulta de itens ainda não está disponível.</p>
+      </div>
+      <div class="card" hidden>
+        <div class="tools">
+          <input id="q" type="search" placeholder="Buscar item" aria-label="Buscar item">
+          <select id="q-cat" aria-label="Filtrar por categoria" style="max-width:200px"><option value="">Todas as categorias</option></select>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Código</th><th>Descrição</th><th>Categoria</th><th>Peso (kg)</th><th>Volume (m³)</th><th>Estoque</th></tr></thead>
+            <tbody id="q-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="q-empty" hidden>Nenhum item encontrado. Ajuste a busca ou cadastre um novo item.</div>
+      </div>
+    </section>
+
+    <!-- VALIDAÇÃO -->
+    <section class="view" id="v-validacao" aria-labelledby="t4">
+      <h1 id="t4">Validação de estoque</h1>
+      <p class="sub">Nunca entrou no estoque? Siga um passo de cada vez.</p>
+      <div id="val-rail" aria-label="Passos"></div>
+      <div class="card" id="val-tela" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
 <script>
-const PERGUNTA='Por onde essa SKU passou no estoque nos últimos 90 dias?';
-const passos=[
-{t:'Outras locações da mesma SKU',d:'SKU é o código do produto e locação é o endereço onde ele fica guardado. Um mesmo item pode estar guardado em mais de um endereço.',c:['Consultei a SKU no WMS e anotei todas as locações','Fui até cada locação e contei o que há nela']},
-{t:'Olhe em volta',d:'Itens podem ter sido deixados perto do endereço certo. Confira o código na etiqueta, não só a aparência.',c:['Olhei os pallets próximos','Olhei as locações ao redor (lados, acima e abaixo, com segurança)','Olhei as locações em frente']},
-{t:'Se a locação for PROD1, confira a data',d:'O item pode ainda não ter subido. Verifique a data antes de continuar.',c:['Verifiquei a data do item'],prod:true},
-{t:'Peça para subir os itens',d:'Avise o responsável e peça para subir os itens, para a separação continuar.',c:['Solicitei ao responsável que subisse os itens','O responsável confirmou que os itens subiram']},
-{t:'Procure sobras',d:'Volte às locações que você verificou e veja se há quantidade além do esperado.',c:['Comparei a quantidade física com a do sistema','Anotei as sobras (ou que não há nenhuma)']},
-{t:'Histórico dos últimos 90 dias',d:'Abra a IA do WMS TOTVS e faça esta pergunta, informando o código da SKU:',ia:true,c:['Fiz a pergunta na IA do WMS','Anotei os locais que ela mostrou']},
-{t:'Valide por onde a SKU passou',d:'Vá a cada local do histórico. Pode ter ficado material para trás.',c:['Visitei todos os locais do histórico','Conferi o código de cada item parecido']},
-{t:'Procure nas 4 ruas',d:'Último recurso: percorra todas as ruas usando a medida e a cor como referência. Achou algo parecido? Confirme a SKU na etiqueta.',c:['Rua 1','Rua 2','Rua 3','Rua 4']}
-];
-let i=0,m={},prod='';
-const pulado=k=>k===3&&prod!=='nao';
-const feito=k=>k===2&&prod==='na'||passos[k].c.every((_,j)=>m[k+'-'+j])&&(!passos[k].prod||prod);
-function desenhar(){
- const p=passos[i];
- let n=0;
- rail.innerHTML=passos.map((q,k)=>pulado(k)?'':`<button data-ir="${k}" class="${feito(k)?'done':''}" ${k===i?'aria-current="step"':''} aria-label="${q.t}">${++n}</button>`).join('');
- if(!p){tela.innerHTML=`<h2>Fim do guia</h2><p>Informe o resultado ao responsável. Se o item não apareceu ou a quantidade não bate, avise antes de qualquer ajuste no sistema.</p><div class="nav"><button data-a="voltar">Voltar</button><button class="main" data-a="novo">Recomeçar o guia</button></div>`;return}
- const num=passos.slice(0,i+1).filter((_,k)=>!pulado(k)).length;
- let h=`<h2>${num}. ${p.t}</h2><p>${p.d}</p>`;
- if(p.ia)h+=`<blockquote id="perg">${PERGUNTA}</blockquote><button data-a="copiar">Copiar pergunta</button>`;
- if(p.prod)h+=`<p><b>Qual é a situação?</b></p>`+[['sim','É PROD1 e o item já subiu'],['nao','É PROD1 e o item ainda não subiu'],['na','A locação não é PROD1']].map(([v,t])=>`<label class="chk"><input type="radio" name="p" value="${v}" ${prod===v?'checked':''}>${t}</label>`).join('');
- if(!(p.prod&&prod==='na'))h+=p.c.map((t,j)=>`<label class="chk"><input type="checkbox" data-m="${i}-${j}" ${m[i+'-'+j]?'checked':''}>${t}</label>`).join('');
- h+=`<div class="nav"><button data-a="voltar" ${i?'':'style="visibility:hidden"'}>Voltar</button><button class="main" data-a="avancar">${i===passos.length-1?'Finalizar':'Próximo passo'}</button></div>`;
- tela.innerHTML=h}
-function ir(k,d){while(pulado(k))k+=d;i=k;desenhar();scrollTo(0,0)}
-document.addEventListener('change',e=>{const t=e.target;
- if(t.dataset.m)m[t.dataset.m]=t.checked;
- if(t.name==='p')prod=t.value;
- desenhar()});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- const a=b.dataset.a;
- if(b.dataset.ir)ir(+b.dataset.ir,1);
- if(a==='avancar')ir(i+1,1);
- if(a==='voltar')ir(i-1,-1);
- if(a==='novo'){i=0;m={};prod='';desenhar()}
- if(a==='copiar'){const manual=()=>{getSelection().selectAllChildren(perg);b.textContent='Texto selecionado, copie'};
-  try{navigator.clipboard.writeText(PERGUNTA).then(()=>b.textContent='Copiado',manual)}catch(x){manual()}}
-});
-desenhar();
+(function(){
+  var alert=function(t){document.getElementById('k-out').textContent=t};
+  /* ---------- Navegação sem recarregar ---------- */
+  var views=['cadastro','conversao','consulta','validacao'];
+  var links=document.querySelectorAll('nav a');
+  function show(){
+    var h=location.hash.replace('#','');
+    if(views.indexOf(h)<0)h='conversao';
+    views.forEach(function(v){document.getElementById('v-'+v).classList.toggle('on',v===h)});
+    links.forEach(function(a){
+      if(a.dataset.view===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    document.body.classList.remove('open');
+    document.getElementById('main').scrollTop=0;
+    if(h==='consulta')renderItems();
+  }
+  links.forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var v=a.dataset.view;
+      if(location.hash!=='#'+v)location.hash=v; else show();
+    });
+  });
+  window.addEventListener('hashchange',show);
+  document.getElementById('burger').addEventListener('click',function(){document.body.classList.toggle('open')});
+
+  /* ---------- Itens (em memória) ---------- */
+  var items=[
+    {sku:'CX-0001',desc:'Caixa de papelão P',cat:'Embalagem',peso:0.4,vol:0.008,qtd:1200},
+    {sku:'CX-0002',desc:'Caixa de papelão G',cat:'Embalagem',peso:0.9,vol:0.045,qtd:640},
+    {sku:'EL-0110',desc:'Leitor de código de barras',cat:'Eletrônicos',peso:0.35,vol:0.002,qtd:85},
+    {sku:'AL-0230',desc:'Arroz 5 kg (fardo com 6)',cat:'Alimentos',peso:30,vol:0.06,qtd:320},
+    {sku:'PC-0345',desc:'Rolamento industrial 6204',cat:'Peças',peso:0.12,vol:0.0003,qtd:2400}
+  ];
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function fillCats(){
+    var cur=$('q-cat').value, cats=[];
+    items.forEach(function(i){if(cats.indexOf(i.cat)<0)cats.push(i.cat)});
+    $('q-cat').innerHTML='<option value="">Todas as categorias</option>'+cats.map(function(c){return'<option>'+esc(c)+'</option>'}).join('');
+    $('q-cat').value=cur;
+  }
+  function renderItems(){
+    fillCats();
+    var t=$('q').value.toLowerCase().trim(), c=$('q-cat').value;
+    var list=items.filter(function(i){
+      return (!c||i.cat===c)&&(!t||(i.sku+' '+i.desc+' '+i.cat).toLowerCase().indexOf(t)>=0);
+    });
+    $('q-body').innerHTML=list.map(function(i){
+      return'<tr><td>'+esc(i.sku)+'</td><td>'+esc(i.desc)+'</td><td><span class="tag">'+esc(i.cat)+'</span></td><td>'+i.peso+'</td><td>'+i.vol+'</td><td>'+i.qtd+'</td></tr>';
+    }).join('');
+    $('q-empty').hidden=list.length>0;
+  }
+  $('q').addEventListener('input',renderItems);
+  $('q-cat').addEventListener('change',renderItems);
+
+  /* ---------- Cadastro ---------- */
+  var fields=['c-sku','c-desc','c-peso','c-vol','c-qtd'];
+  function clearForm(){fields.forEach(function(f){$(f).value=''});}
+  $('c-clear').addEventListener('click',function(){clearForm();$('c-msg').textContent=''});
+  $('c-save').addEventListener('click',function(){
+    var sku=$('c-sku').value.trim(), desc=$('c-desc').value.trim(), m=$('c-msg');
+    m.style.color='';
+    if(!sku||!desc){m.style.color='#C62828';m.textContent='Preencha o código e a descrição.';return}
+    items.unshift({sku:sku,desc:desc,cat:$('c-cat').value,peso:+$('c-peso').value||0,vol:+$('c-vol').value||0,qtd:+$('c-qtd').value||0});
+    clearForm();
+    m.textContent='Item salvo. Veja em Consulta de itens.';
+  });
+
+  /* ---------- Conversor ---------- */
+  $('k-tipo').addEventListener('change',function(){
+    $('k-por-label').textContent=this.value==='rolo'?'Quantidade por rolo':'Quantidade por caixa';
+    $('k-por').value='';$('k-out').textContent='—';
+  });
+  $('k-btn').addEventListener('click',function(e){
+    e.preventDefault();
+    var porEmbalagem=Number($('k-por').value);
+    var quantidadeDesejada=Number($('k-des').value);
+    $('k-out').textContent='—';
+
+    if(!porEmbalagem||!quantidadeDesejada){alert('Preencha todos os campos!');return}
+
+    var resultado;
+    if($('k-tipo').value==='rolo'){
+      if(quantidadeDesejada<1000){alert('Preencha um valor válido acima de 1000 na quantidade desejada');return}
+      var milheiros=Math.floor(quantidadeDesejada/porEmbalagem);
+      if(milheiros*porEmbalagem<quantidadeDesejada)milheiros++;
+      resultado='Você precisa de '+milheiros+' rolo(s).';
+    }else{
+      var caixas=Math.floor(quantidadeDesejada/porEmbalagem);
+      var unidades=quantidadeDesejada-caixas*porEmbalagem;
+      resultado='Você precisa de '+caixas+' caixa(s)';
+      resultado+=unidades>0?' e '+unidades+' unidade(s) avulsa(s).':'.';
+    }
+    $('k-out').textContent=resultado;
+  });
+
+  show();
+})();
+
+/* ---------- Validação de estoque (guia passo a passo) ---------- */
+(function(){
+  var PERGUNTA='Por onde essa SKU passou no estoque nos últimos 90 dias?';
+  var passos=[
+    {t:'Outras locações da mesma SKU',d:'SKU é o código do produto e locação é o endereço onde ele fica guardado. Um mesmo item pode estar em mais de um endereço.',c:['Consultei a SKU no WMS e vi todas as locações','Fui até cada locação e contei o que há nela']},
+    {t:'Olhe em volta',d:'Itens podem ter sido deixados perto do endereço certo. Confira o código na etiqueta.',c:['Olhei os pallets próximos','Olhei as locações ao redor','Olhei as locações em frente']},
+    {t:'Se a locação for PROD1, confira a data',d:'O item pode ainda não ter subido.',c:['Verifiquei a data do item'],prod:true},
+    {t:'Peça para subir os itens',d:'Avise o responsável para que a separação possa continuar.',c:['Solicitei ao responsável que subisse os itens','O responsável confirmou que os itens subiram']},
+    {t:'Procure sobras',d:'Volte às locações verificadas e veja se há quantidade além do esperado.',c:['Comparei a quantidade física com a do sistema','Verifiquei se existe sobra']},
+    {t:'Histórico dos últimos 90 dias',d:'Na IA do WMS TOTVS, faça esta pergunta informando o código da SKU:',ia:true,c:['Fiz a pergunta na IA do WMS','Vi os locais que ela mostrou']},
+    {t:'Valide por onde a SKU passou',d:'Vá a cada local do histórico. Pode ter ficado material para trás.',c:['Visitei todos os locais do histórico','Conferi o código de cada item parecido']},
+    {t:'Procure nas 4 ruas',d:'Use a medida e a cor como referência. Achou algo parecido? Confirme a SKU na etiqueta.',c:['Rua 1','Rua 2','Rua 3','Rua 4']}
+  ];
+  var i=0,m={},prod='';
+  var sec=document.getElementById('v-validacao'),rail=document.getElementById('val-rail'),tela=document.getElementById('val-tela');
+  function pulado(k){return k===3&&prod!=='nao'}
+  function feito(k){
+    if(k===2&&prod==='na')return true;
+    return passos[k].c.every(function(_,n){return m[k+'-'+n]})&&(!passos[k].prod||!!prod);
+  }
+  function desenhar(){
+    var p=passos[i],n=0,num=0;
+    rail.innerHTML=passos.map(function(q,k){
+      if(pulado(k))return'';
+      n++; if(k===i)num=n;
+      return'<button data-ir="'+k+'" class="'+(feito(k)?'done':'')+'"'+(k===i?' aria-current="step"':'')+' aria-label="'+q.t+'">'+n+'</button>';
+    }).join('');
+    if(!p){
+      tela.innerHTML='<h2>Fim do guia</h2><p>Informe o resultado ao responsável. Se o item não apareceu ou a quantidade não bate, avise antes de qualquer ajuste no sistema.</p><div class="val-nav"><button class="btn alt" data-a="voltar">Voltar</button><button class="btn" data-a="novo">Recomeçar o guia</button></div>';
+      return;
+    }
+    var h='<h2>'+num+'. '+p.t+'</h2><p>'+p.d+'</p>';
+    if(p.ia)h+='<blockquote id="val-perg">'+PERGUNTA+'</blockquote><button class="btn alt" data-a="copiar">Copiar pergunta</button>';
+    if(p.prod)h+=[['sim','É PROD1 e o item já subiu'],['nao','É PROD1 e o item ainda não subiu'],['na','A locação não é PROD1']].map(function(o){
+      return'<label class="chk"><input type="radio" name="val-p" value="'+o[0]+'"'+(prod===o[0]?' checked':'')+'>'+o[1]+'</label>'}).join('')+'<hr>';
+    if(!(p.prod&&prod==='na'))h+=p.c.map(function(t,x){
+      return'<label class="chk"><input type="checkbox" data-m="'+i+'-'+x+'"'+(m[i+'-'+x]?' checked':'')+'>'+t+'</label>'}).join('');
+    h+='<div class="val-nav"><button class="btn alt" data-a="voltar"'+(i?'':' style="visibility:hidden"')+'>Voltar</button><button class="btn" data-a="avancar">'+(i===passos.length-1?'Finalizar':'Próximo passo')+'</button></div>';
+    tela.innerHTML=h;
+  }
+  function ir(k,d){while(pulado(k))k+=d;i=k;desenhar();document.getElementById('main').scrollTop=0}
+  sec.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.dataset.m)m[t.dataset.m]=t.checked;
+    if(t.name==='val-p')prod=t.value;
+    desenhar();
+  });
+  sec.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var a=b.dataset.a;
+    if(b.dataset.ir)ir(+b.dataset.ir,1);
+    if(a==='avancar')ir(i+1,1);
+    if(a==='voltar')ir(i-1,-1);
+    if(a==='novo'){i=0;m={};prod='';desenhar()}
+    if(a==='copiar'){
+      var manual=function(){getSelection().selectAllChildren(document.getElementById('val-perg'));b.textContent='Texto selecionado, copie'};
+      if(navigator.clipboard)navigator.clipboard.writeText(PERGUNTA).then(function(){b.textContent='Copiado'},manual);else manual();
+    }
+  });
+  desenhar();
+})();
 </script>
 </body>
 </html>
