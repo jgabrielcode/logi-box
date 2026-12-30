@@ -130,6 +130,7 @@ tbody tr:hover{background:var(--bg)}
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Consulta de itens</a>
     <a href="#validacao" data-view="validacao">
       <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/></svg>Validação de estoque</a>
+    <a href="pages/alocacao.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Guia de alocação</a>
   </nav>
 
   <main id="main">
@@ -227,6 +228,7 @@ tbody tr:hover{background:var(--bg)}
   }
   links.forEach(function(a){
     a.addEventListener('click',function(e){
+      if(!a.dataset.view)return;
       e.preventDefault();
       var v=a.dataset.view;
       if(location.hash!=='#'+v)location.hash=v; else show();
